@@ -77,7 +77,7 @@ public class AgpRoute extends RouteBuilder {
     String findContentServiceAddress = String.format(EI_FINDCONTENT_URI,
         eiConfig.getUseAyncHttpConduit() );
 
-     from("direct:agproute").id("agp-service-route").streamCaching()
+     from("direct:agproute").id("agp-service-route").streamCache(true)
         .process(checkInboundHeadersProcessor)
         .setProperty(AGP_ORIGINAL_QUERY, body())
         .setProperty(INCOMMING_VP_SENDER_ID, header(X_VP_SENDER_ID))

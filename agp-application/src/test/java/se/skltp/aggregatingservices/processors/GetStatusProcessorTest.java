@@ -22,7 +22,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import se.skltp.aggregatingservices.service.TakCacheServiceImpl;
-import org.apache.camel.test.junit5.CamelTestSupport;
+import org.apache.camel.test.junit6.CamelTestSupport;
 import se.skltp.takcache.TakCache;
 
 @ExtendWith({SpringExtension.class})
@@ -47,7 +47,7 @@ public class GetStatusProcessorTest extends CamelTestSupport {
     String name = buildProperties.getName();
     String version = buildProperties.getVersion();
 
-    MockEndpoint resultEndpoint = resolveMandatoryEndpoint("mock:result", MockEndpoint.class);
+    MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
     template.send(resultEndpoint, getStatusProcessor);
     Exchange exchange;
     exchange = resultEndpoint.getExchanges().get(0);

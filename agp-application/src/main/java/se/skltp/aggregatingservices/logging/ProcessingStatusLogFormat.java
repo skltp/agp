@@ -7,19 +7,19 @@
  */
 package se.skltp.aggregatingservices.logging;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.Version;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import se.skltp.agp.riv.interoperability.headers.v1.LastUnsuccessfulSynchErrorType;
 import se.skltp.agp.riv.interoperability.headers.v1.ProcessingStatusRecordType;
 import se.skltp.agp.riv.interoperability.headers.v1.ProcessingStatusType;
 import se.skltp.agp.riv.interoperability.headers.v1.StatusCodeEnum;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.Version;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 
 /**
  * Format the RIV SOAP header ProcessingStatus (urn:riv:interoperability:headers:1) to make it suitable for writing as a logevent
@@ -97,16 +97,11 @@ public class ProcessingStatusLogFormat {
     }
   }
 
-  private void formatProcessingStatusAsJson(ProcessingStatusType pst)
-      throws IOException {
-
-    // serialize to JSON using Jackson (part of Mule ESB dependencies, Mule
-    // 3.3 bundles Jackson 1.8)
-    ObjectMapper om = new ObjectMapper();
+  private void formatProcessingStatusAsJson(ProcessingStatusType pst) {
     SimpleModule customSerializerMod = new SimpleModule(
         "CustomSerializerModule", new Version(1, 0, 0, null, null, null));
     customSerializerMod.addSerializer(new JsonCustomSerializer());
-    om.registerModule(customSerializerMod);
+    ObjectMapper om = JsonMapper.builder().addModule(customSerializerMod).build();
     procStatus = om.writeValueAsString(pst.getProcessingStatusList());
   }
 
@@ -116,7 +111,7 @@ public class ProcessingStatusLogFormat {
    * @author hakan
    */
   private static class JsonCustomSerializer extends
-      JsonSerializer<ProcessingStatusRecordType> {
+      ValueSerializer<ProcessingStatusRecordType> {
 
     @Override
     public Class<ProcessingStatusRecordType> handledType() {
@@ -125,24 +120,23 @@ public class ProcessingStatusLogFormat {
 
     @Override
     public void serialize(ProcessingStatusRecordType value,
-        JsonGenerator jgen, SerializerProvider provider)
-        throws IOException {
+        JsonGenerator jgen, SerializationContext ctxt) {
 
       jgen.writeStartObject();
 
-      jgen.writeStringField(LOG_PROPERTY_NAME_LOGICAL_ADDRESS,
+      jgen.writeStringProperty(LOG_PROPERTY_NAME_LOGICAL_ADDRESS,
           value.getLogicalAddress());
-      jgen.writeStringField(LOG_PROPERTY_NAME_STATUS_CODE, value
+      jgen.writeStringProperty(LOG_PROPERTY_NAME_STATUS_CODE, value
           .getStatusCode().value());
 
       LastUnsuccessfulSynchErrorType errType = value
           .getLastUnsuccessfulSynchError();
       if (errType != null) {
-        jgen.writeStringField(LOG_PROPERTY_NAME_ERROR_CAUSING_AGENT,
+        jgen.writeStringProperty(LOG_PROPERTY_NAME_ERROR_CAUSING_AGENT,
             errType.getCausingAgent().value());
-        jgen.writeStringField(LOG_PROPERTY_NAME_ERROR_CODE,
+        jgen.writeStringProperty(LOG_PROPERTY_NAME_ERROR_CODE,
             errType.getCode());
-        jgen.writeStringField(LOG_PROPERTY_NAME_ERROR_TEXT,
+        jgen.writeStringProperty(LOG_PROPERTY_NAME_ERROR_TEXT,
             errType.getText());
       }
 

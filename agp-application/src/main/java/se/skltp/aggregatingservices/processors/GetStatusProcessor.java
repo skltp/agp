@@ -7,10 +7,6 @@
  */
 package se.skltp.aggregatingservices.processors;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.util.DefaultIndenter;
-import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.lang.management.MemoryUsage;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -21,8 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.log4j.Log4j2;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -38,6 +32,11 @@ import se.skltp.aggregatingservices.constants.AgpHeaders;
 import se.skltp.aggregatingservices.service.TakCacheService;
 import se.skltp.aggregatingservices.utils.MemoryUtil;
 import se.skltp.takcache.TakCacheLog;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.util.DefaultIndenter;
+import tools.jackson.core.util.DefaultPrettyPrinter;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @Log4j2
 @Service
@@ -101,12 +100,11 @@ public class GetStatusProcessor implements Processor {
 
     String json = null;
     try {
-      ObjectMapper mapper = JsonMapper.builder().addModule(new JavaTimeModule()).build();
       DefaultPrettyPrinter p = new DefaultPrettyPrinter();
       p.indentArraysWith(new DefaultIndenter().withLinefeed(System.lineSeparator()));
-      mapper.setDefaultPrettyPrinter(p);
+      ObjectMapper mapper = JsonMapper.builder().defaultPrettyPrinter(p).build();
       json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(map);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       log.error("Error parsing Map to Json in GetStatusProcessor. Sending orinary string.");
       json = map.toString();
     }

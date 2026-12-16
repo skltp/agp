@@ -20,11 +20,10 @@ import jakarta.annotation.PostConstruct;
 import org.apache.camel.Exchange;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
-import org.apache.camel.test.spring.junit5.MockEndpoints;
+import org.apache.camel.test.spring.junit6.MockEndpoints;
 import org.apache.cxf.message.MessageContentsList;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -53,11 +52,10 @@ public class FilterFindContentResponseProcessorTest {
   @MockitoBean(name = "takCache")
   private TakCache takCache;
 
-  @Mock
-  VagvalCache vagvalCache;
+  // Created eagerly: Spring Boot 4 no longer initializes @Mock fields, and they are needed in @PostConstruct
+  VagvalCache vagvalCache = Mockito.mock(VagvalCache.class);
 
-  @Mock
-  private BehorigheterCache behorigheterCache;
+  private BehorigheterCache behorigheterCache = Mockito.mock(BehorigheterCache.class);
 
   @Autowired
   TakCacheService takCacheService;

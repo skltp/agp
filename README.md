@@ -79,6 +79,16 @@ Vid uppstart kontrollerar AgP samtliga jar-filer på `loader.path`. Klasser (`.c
 inblandade jar-filerna. En sådan varning innebär att tjänsterna i domänen inte är byggda tillsammans
 och ska åtgärdas enligt ovan. Enskilda krockande filer loggas på `DEBUG`-nivå.
 
+### Spring Boot 4 – att tänka på för plugins
+Från och med version 4.3.0 bygger AGP på Spring Boot 4.1, Spring Framework 7, Apache Camel 4.22 och CXF 4.2.
+- Alla aggregerande tjänster (plugins) ska byggas om mot den nya `agp-parent` innan de driftsätts med denna version,
+  eftersom plugins och plattformen delar classloader.
+- Plugins får inte läsa eller sätta den bokstavliga headern `"operationName"`. Använd `CxfConstants.OPERATION_NAME`
+  (`CamelCxfOperationName`), eftersom Camel inte längre sätter den gamla headern.
+- Tester i plugins ska använda `camel-test-spring-junit6` i stället för `camel-test-spring-junit5`.
+- Camel döljer sedan 4.22 felmeddelanden i SOAP-fel från CXF-konsumenter som standard. AGP:s inkommande
+  tjänster sätter `muteException=false`, så konsumenten får samma felorsak (t.ex. timeout eller fel från EI) som tidigare.
+
  ## Helm
 Källkoden innehåller även Helm chart som kan användas som grund för konfiguration i Kubernetes.
 
