@@ -60,12 +60,12 @@
 
     <!-- Supporting Dependencies -->
     <lmax_disruptor-version>4.0.0</lmax_disruptor-version> <!-- SEP 2023. Latest as of APR 2026. -->
-    <ecs-logging-java.version>1.7.0</ecs-logging-java.version> <!-- APR 2025. Latest as of APR 2026. -->
+    <ecs-logging-java.version>1.8.0</ecs-logging-java.version> <!-- APR 2026. Latest as of DEC 2026. -->
     <hawtio.spring.boot-version>5.3.0</hawtio.spring.boot-version> <!-- DEC 2026 - hawtio-springboot4, built for Spring Boot 4 -->
     <jakarta.jws.version>3.0.0</jakarta.jws.version> <!-- OCT 2020. Latest as of APR 2026. -->
 
     <!-- Test dependencies -->
-    <jacoco.plugin.version>0.8.14</jacoco.plugin.version> <!-- OCT 2025. Latest as of APR 2026. -->
+    <jacoco.plugin.version>0.8.16</jacoco.plugin.version> <!-- OCT 2026. Latest as of DEC 2026. -->
 
     <!-- Plugins -->
     <sonar.plugin.version>3.11.0.3922</sonar.plugin.version> <!-- MAR 2024 -->

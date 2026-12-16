@@ -13,8 +13,9 @@ använder semantisk versionering.
 - NTU-1844: Hawtio bytt till `hawtio-springboot4` 5.3.0.
 - NTU-1844: Jackson 3 (`tools.jackson`) används i AGP:s egen kod.
 - NTU-1844: Testbibliotek bytt till `camel-test-spring-junit6` (JUnit 6).
+- NTU-1844: `log4j2-ecs-layout` uppdaterad till 1.8.0.
+- NTU-1844: `jacoco-maven-plugin` uppdaterad till 0.8.16.
 - NTU-1844: Inkommande SOAP-tjänster sätter `muteException=false` så att konsumenter får samma felorsak i SOAP-fel som tidigare (Camel 4.22 döljer annars felmeddelandet).
-- NTU-1844: Plugins måste byggas om mot nya `agp-parent` och använda `CxfConstants.OPERATION_NAME` i stället för headern `"operationName"`.
 
 ### Fixed
 
