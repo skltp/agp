@@ -13,7 +13,8 @@ import static se.skltp.agp.riv.interoperability.headers.v1.StatusCodeEnum.DATA_F
 
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
-import java.util.Date;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import org.apache.cxf.binding.soap.SoapFault;
 import se.skltp.agp.riv.interoperability.headers.v1.CausingAgentEnum;
 import se.skltp.agp.riv.interoperability.headers.v1.LastUnsuccessfulSynchErrorType;
@@ -22,7 +23,7 @@ import se.skltp.agp.riv.interoperability.headers.v1.StatusCodeEnum;
 
 public class ProcessingStatusUtil {
 
-	private static ThreadSafeSimpleDateFormat df = new ThreadSafeSimpleDateFormat("yyyyMMddHHmmss");
+	private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
 	// Utility class
 	private ProcessingStatusUtil() {
@@ -54,7 +55,7 @@ public class ProcessingStatusUtil {
 		status.setIsResponseInSynch(statusCode == DATA_FROM_SOURCE || statusCode == DATA_FROM_CACHE);
 
 		if (statusCode == DATA_FROM_SOURCE) {
-			status.setLastSuccessfulSynch(df.format(new Date()));
+			status.setLastSuccessfulSynch(LocalDateTime.now().format(TIMESTAMP_FORMAT));
 		}
 
 		if (status.isIsResponseInSynch()) {
@@ -65,7 +66,7 @@ public class ProcessingStatusUtil {
 		} else {
 
 			// Ok, so the call failed. Fill in error info...
-			status.setLastUnsuccessfulSynch(df.format(new Date()));
+			status.setLastUnsuccessfulSynch(LocalDateTime.now().format(TIMESTAMP_FORMAT));
 			status.setLastUnsuccessfulSynchError(createError(exception));
 		}
 		return status;

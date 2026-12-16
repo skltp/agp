@@ -7,6 +7,8 @@
  */
 package se.skltp.aggregatingservices.processors;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.apache.camel.Exchange;
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
@@ -49,10 +51,10 @@ public class GetStatusProcessorTest extends CamelTestSupport {
 
     MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
     template.send(resultEndpoint, getStatusProcessor);
-    Exchange exchange;
-    exchange = resultEndpoint.getExchanges().get(0);
-    assert (exchange.getIn().getBody().toString().contains("Name\" : \"" + name));
-    assert (exchange.getIn().getBody().toString().contains("Version\" : \"" + version));
-    assert (exchange.getIn().getBody().toString().contains("ServiceStatus\" : \"Started"));
+    Exchange exchange = resultEndpoint.getExchanges().get(0);
+    String body = exchange.getIn().getBody(String.class);
+    assertTrue(body.contains("Name\" : \"" + name), body);
+    assertTrue(body.contains("Version\" : \"" + version), body);
+    assertTrue(body.contains("ServiceStatus\" : \"Started"), body);
   }
 }

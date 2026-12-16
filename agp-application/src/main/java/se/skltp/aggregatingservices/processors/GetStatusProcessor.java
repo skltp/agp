@@ -8,8 +8,9 @@
 package se.skltp.aggregatingservices.processors;
 
 import java.lang.management.MemoryUsage;
-import java.text.SimpleDateFormat;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -61,6 +62,9 @@ public class GetStatusProcessor implements Processor {
   public static final String KEY_VM_MAX_DIRECT_MEMORY = "MaxDirectMemory";
   public static final String KEY_ENDPOINTS = "Endpoints";
   public static final String KEY_SERVICE_IMPLEMENTATIONS = "ServiceImplementations";
+
+  private static final DateTimeFormatter STATUS_DATE_FORMAT =
+      DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm").withZone(ZoneId.systemDefault());
 
   @Autowired
   private CamelContext camelContext;
@@ -148,8 +152,7 @@ public class GetStatusProcessor implements Processor {
   }
 
   private String parseTimeValues(Instant time) {
-    Date date = new Date(time.toEpochMilli());
-    return getFormattedDate(date);
+    return time == null ? "" : STATUS_DATE_FORMAT.format(time);
   }
 
 
@@ -170,7 +173,7 @@ public class GetStatusProcessor implements Processor {
         MemoryUtil.getTotalCapacity());
   }
 
-  private List getEndpointInfo() {
+  private List<String> getEndpointInfo() {
     List<String> endPoints = new ArrayList<>();
     List<Route> routes = camelContext.getRoutes();
     for (Route route : routes) {
@@ -200,8 +203,7 @@ public class GetStatusProcessor implements Processor {
   }
 
   private String getFormattedDate(Date date) {
-    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
-    return date == null ? "" : dateFormat.format(date);
+    return date == null ? "" : parseTimeValues(date.toInstant());
   }
 
 }
