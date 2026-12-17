@@ -9,6 +9,7 @@ package se.skltp.aggregatingservices.route;
 
 import org.apache.camel.EndpointInject;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -49,9 +50,9 @@ public class SokVagValInfoStubRoute extends RouteBuilder {
     from(serviceAddress).id("SokVagval.route")
         .to("mock:sokvagval:input")
         .choice()
-            .when(header("operationName").isEqualTo("hamtaAllaAnropsBehorigheter"))
+            .when(header(CxfConstants.OPERATION_NAME).isEqualTo("hamtaAllaAnropsBehorigheter"))
                 .bean(vagvalResponseBean, "getBehorigheter")
-            .when(header("operationName").isEqualTo("hamtaAllaVirtualiseringar"))
+            .when(header(CxfConstants.OPERATION_NAME).isEqualTo("hamtaAllaVirtualiseringar"))
                 .bean(vagvalResponseBean, "getVagval")
         .end();
 

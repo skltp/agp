@@ -2,7 +2,7 @@
 
 ## Architecture Overview
 
-AGP is a **plugin-based SOAP aggregation platform** built with Spring Boot 3.5 + Apache Camel 4.x + CXF. It exposes SOAP endpoints for Swedish healthcare service contracts, fans out requests to multiple producers, and aggregates responses.
+AGP is a **plugin-based SOAP aggregation platform** built with Spring Boot 4.1 (Spring Framework 7) + Apache Camel 4.22 + CXF 4.2 on Jetty 12.1. It exposes SOAP endpoints for Swedish healthcare service contracts, fans out requests to multiple producers, and aggregates responses.
 
 **Data flow:** Consumer → AGP inbound CXF endpoint → EI (Engagement Index) lookup → parallel producer calls via VP (Virtuell Plattform) → aggregate responses → return to consumer.
 
@@ -39,7 +39,7 @@ cd agp-teststub; ..\mvnw spring-boot:run
 cd agp-application; ..\mvnw spring-boot:run
 
 # Run with plugins:
-java -Dloader.path=C:\path\to\plugins\ -jar agp-application\target\agp-application-4.2.0-SNAPSHOT-exec.jar
+java -Dloader.path=C:\path\to\plugins\ -jar agp-application\target\agp-application-4.3.0-SNAPSHOT-exec.jar
 ```
 
 For plugin repos: `mvn clean install` at root. The `-main` module produces a `*-all.jar` (assembly) which is the deployable plugin artifact.
@@ -52,6 +52,15 @@ For plugin repos: `mvn clean install` at root. The `-main` module produces a `*-
 - **License headers:** All `.java` files require LGPL-3.0 headers. Run `mvn license:check` / `mvn license:format` with profile `-Plicense`.
 - **Test naming:** Unit tests `*Test.java` (surefire), integration tests `*IT.java` (failsafe). Tests run alphabetically.
 - **Dependency versions:** ALL versions declared in parent POM `<properties>` + `<dependencyManagement>`. Child modules never declare versions.
+
+### Spring Boot 4 / Camel 4.22 specifics
+- **Web starter:** `spring-boot-starter-webmvc` (Tomcat excluded, Jetty used). Jetty EE10 modules used by `camel-jetty` are aligned via `jetty-ee10-bom` `${jetty.version}`.
+- **Jackson 3** (`tools.jackson.*`) for code in AGP. Mappers are immutable — configure via `JsonMapper.builder()`; `JacksonException` is unchecked.
+- **Health API:** `org.springframework.boot.health.contributor.*` (moved from `org.springframework.boot.actuate.health`).
+- **Hawtio:** `hawtio-springboot4` (package `io.hawt.springboot4`). Hawtio 5 reads its auth configuration when the servlet context starts, so `HawtioConfiguration` sets the JAAS/Hawtio system properties in a `BeanFactoryPostProcessor`.
+- **CXF consumers:** Camel 4.22 mutes exception messages in SOAP faults by default. Inbound AGP endpoints (and test stubs) set `muteException=false` so consumers still get the real fault reason.
+- **CXF headers:** use `CxfConstants.OPERATION_NAME` (`CamelCxfOperationName`), never the literal `"operationName"` header.
+- **Tests:** `camel-test-spring-junit6` (`org.apache.camel.test.spring.junit6.*` / `org.apache.camel.test.junit6.*`) on JUnit 6. Spring Boot 4 no longer initializes Mockito `@Mock` fields in Spring tests — use `@MockitoBean`, `Mockito.mock(...)` or `MockitoExtension`.
 
 ## Creating a New Plugin
 

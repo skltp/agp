@@ -14,7 +14,7 @@ import static se.skltp.aggregatingservices.data.TestDataDefines.TEST_RR_ID_MANY_
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.camel.component.mock.MockEndpoint;
-import org.apache.camel.test.spring.junit5.CamelSpringBootTest;
+import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

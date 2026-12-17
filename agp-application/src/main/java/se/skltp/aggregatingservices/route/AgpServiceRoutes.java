@@ -47,11 +47,14 @@ public class AgpServiceRoutes extends RouteBuilder {
 
   private final HashStrategy hashStrategy;
 
+  // muteException=false: Camel 4.22+ hides the route's exception message in the SOAP fault by default.
+  // Consumers must still get the actual fault reason (e.g. EI faults and timeouts), as before.
   public static final String INBOUND_SERVICE_CONFIGURATION = "cxf:%s"
     + "?wsdlURL=%s"
     + "&serviceClass=%s"
     + "&beanId=%s"
     + "&properties.ComponentId=%s"
+    + "&muteException=false"
     + "&cxfConfigurer=#%s";
 
   public static final String OUTBOUND_SERVICE_CONFIGURATION = "cxf:%s"

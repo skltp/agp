@@ -19,9 +19,11 @@ import se.skltp.aggregatingservices.processors.ProducerResponseProcessor;
 
 @Component
 public class ProducerBaseRoute extends RouteBuilder {
+   // muteException=false: the stub must return the fault message to AGP (muted by default since Camel 4.22)
    private static final String SERVICE_CONFIGURATION="cxf:%s"
       + "?wsdlURL=%s"
       + "&serviceClass=%s"
+      + "&muteException=false"
       + "&portName=%s";
 
   List<TestProducerConfiguration> testProducerConfigurations;

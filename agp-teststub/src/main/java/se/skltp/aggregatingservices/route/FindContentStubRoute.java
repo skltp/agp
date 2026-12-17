@@ -22,9 +22,11 @@ public class FindContentStubRoute extends RouteBuilder {
   public static final String FINDCONTENT_WSDL_PATH = "/schemas/TD_ENGAGEMENTINDEX_1_0_R/interactions/FindContentInteraction/FindContentInteraction_1.0_RIVTABP21.wsdl";
   public static final String FINDCONTENT_SERVICECLASS = FindContentResponderInterface.class.getName();
 
+  // muteException=false: the stub must return the fault message to AGP (muted by default since Camel 4.22)
   private static final String SERVICE_CONFIGURATION = "cxf:%s"
       + "?wsdlURL=%s"
       + "&serviceClass=%s"
+      + "&muteException=false"
       + "&portName={urn:riv:itintegration:engagementindex:FindContent:1:rivtabp21}FindContentResponderPort";
 
   protected String serviceAddress;

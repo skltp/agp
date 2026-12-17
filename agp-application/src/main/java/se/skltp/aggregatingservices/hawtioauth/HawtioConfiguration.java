@@ -7,35 +7,52 @@
  */
 package se.skltp.aggregatingservices.hawtioauth;
 
-import io.hawt.springboot.ConditionalOnExposedEndpoint;
+import io.hawt.springboot4.HawtioEndpoint;
 import io.hawt.web.auth.AuthenticationConfiguration;
 import java.io.File;
 import java.net.MalformedURLException;
 import java.net.URL;
 
-import jakarta.annotation.PostConstruct;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.boot.actuate.autoconfigure.endpoint.condition.ConditionalOnAvailableEndpoint;
+import org.springframework.context.EnvironmentAware;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import se.skltp.aggregatingservices.constants.PropertyConstants;
 
+/**
+ * Sets the JAAS/Hawtio system properties before the embedded web server is created.
+ * Hawtio 5 reads its authentication configuration (roles, principal classes and JAAS login modules)
+ * when the servlet context is initialized, so this runs as a {@link BeanFactoryPostProcessor}.
+ */
 @Log4j2
 @Configuration
-@ConditionalOnExposedEndpoint(name = "hawtio")
-public class HawtioConfiguration {
+@ConditionalOnAvailableEndpoint(endpoint = HawtioEndpoint.class)
+public class HawtioConfiguration implements BeanFactoryPostProcessor, EnvironmentAware {
 
   private static final String JAVA_SECURITY_AUTH_LOGIN_CONFIG = "java.security.auth.login.config";
 
-  @Value("${" + AuthenticationConfiguration.HAWTIO_AUTHENTICATION_ENABLED + ":#{false}}")
   private Boolean hawtioAuthenticationEnabled;
 
-  @Value("${" + PropertyConstants.HAWTIO_EXTERNAL_LOGINFILE + ":#{null}}")
   private String externalLoginFile;
+
+  @Override
+  public void setEnvironment(Environment environment) {
+    hawtioAuthenticationEnabled = environment.getProperty(
+        AuthenticationConfiguration.HAWTIO_AUTHENTICATION_ENABLED, Boolean.class, false);
+    externalLoginFile = environment.getProperty(PropertyConstants.HAWTIO_EXTERNAL_LOGINFILE);
+  }
+
+  @Override
+  public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+    init();
+  }
 
   /**
    * Configure hawtio authentication.
    */
-  @PostConstruct
   public void init() {
     log.info("Configuring authentication for Hawtio: hawtioAuthenticationEnabled is " + hawtioAuthenticationEnabled);
     if (!hawtioAuthenticationEnabled) {
@@ -66,7 +83,7 @@ public class HawtioConfiguration {
           setSystemPropertyIfNotSet(AuthenticationConfiguration.HAWTIO_REALM, "hawtio");
           setSystemPropertyIfNotSet(
               AuthenticationConfiguration.HAWTIO_ROLE_PRINCIPAL_CLASSES,
-              "org.eclipse.jetty.jaas.JAASRole");
+              "org.eclipse.jetty.security.jaas.JAASRole");
           log.info("Using loginfile for Hawtio : " + loginFileUrl);
         } catch (MalformedURLException mue) {
           log.error("The external loginFile URL is malformed. URI was " + f.toURI() + " Hawtio is NOT accessible.\n" + mue.getMessage());

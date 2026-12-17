@@ -7,6 +7,8 @@
  */
 package se.skltp.aggregatingservices.processors;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.apache.camel.Exchange;
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
@@ -22,7 +24,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import se.skltp.aggregatingservices.service.TakCacheServiceImpl;
-import org.apache.camel.test.junit5.CamelTestSupport;
+import org.apache.camel.test.junit6.CamelTestSupport;
 import se.skltp.takcache.TakCache;
 
 @ExtendWith({SpringExtension.class})
@@ -47,12 +49,12 @@ public class GetStatusProcessorTest extends CamelTestSupport {
     String name = buildProperties.getName();
     String version = buildProperties.getVersion();
 
-    MockEndpoint resultEndpoint = resolveMandatoryEndpoint("mock:result", MockEndpoint.class);
+    MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
     template.send(resultEndpoint, getStatusProcessor);
-    Exchange exchange;
-    exchange = resultEndpoint.getExchanges().get(0);
-    assert (exchange.getIn().getBody().toString().contains("Name\" : \"" + name));
-    assert (exchange.getIn().getBody().toString().contains("Version\" : \"" + version));
-    assert (exchange.getIn().getBody().toString().contains("ServiceStatus\" : \"Started"));
+    Exchange exchange = resultEndpoint.getExchanges().get(0);
+    String body = exchange.getIn().getBody(String.class);
+    assertTrue(body.contains("Name\" : \"" + name), body);
+    assertTrue(body.contains("Version\" : \"" + version), body);
+    assertTrue(body.contains("ServiceStatus\" : \"Started"), body);
   }
 }
